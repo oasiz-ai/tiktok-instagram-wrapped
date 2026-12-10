@@ -1,0 +1,30 @@
+{
+  "name": "tiktok-instagram-wrapped",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "dev": "next dev",
+    "typecheck": "tsc --noEmit",
+    "build": "next build",
+    "build:tiktok": "next build && node scripts/build-site.mjs tiktok",
+    "build:instagram": "next build && node scripts/build-site.mjs instagram",
+    "preview:tiktok": "cd sites/tiktok && wrangler dev",
+    "preview:instagram": "cd sites/instagram && wrangler dev",
+    "deploy:tiktok": "cd sites/tiktok && wrangler deploy",
+    "deploy:instagram": "cd sites/instagram && wrangler deploy"
+  },
+  "dependencies": {
+    "modern-screenshot": "4.7.0",
+    "next": "16.3.3",
+    "react": "19.2.8",
+    "react-dom": "19.2.8"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/react": "19.2.18",
+    "@types/react-dom": "19.2.5",
+    "typescript": "5.9.3",
+    "wrangler": "4.128.0"
+  }
+}
