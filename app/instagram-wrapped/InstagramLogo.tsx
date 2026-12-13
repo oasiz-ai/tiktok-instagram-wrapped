@@ -1,33 +1,28 @@
 import { useId } from "react";
 
-export default function InstagramLogo({ size = 32, mono }: { size?: number; mono?: string }) {
-  const id = `ig${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+// Our own Wrapped mark: a sparkle on a gold-to-pink tile. Deliberately not Instagram's logo;
+// this site is unofficial and must not look like Instagram or Meta.
+const SPARKLE = "M12 4.2c.5 3.9 2.2 5.6 6.1 6.1v1.4c-3.9.5-5.6 2.2-6.1 6.1h-1.4c-.5-3.9-2.2-5.6-6.1-6.1v-1.4c3.9-.5 5.6-2.2 6.1-6.1Z";
+
+export default function WrappedMark({ size = 32, mono }: { size?: number; mono?: string }) {
+  const id = `wm${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   if (mono) {
     return (
-      <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Instagram" fill="none" stroke={mono} strokeWidth="2">
-        <rect x="2.5" y="2.5" width="19" height="19" rx="5.6" />
-        <circle cx="12" cy="12" r="4.2" />
-        <circle cx="17.4" cy="6.6" r="0.6" fill={mono} />
+      <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Wrapped" fill={mono}>
+        <path d={SPARKLE} transform="translate(0.7 0.7)" />
       </svg>
     );
   }
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Instagram">
+    <svg width={size} height={size} viewBox="0 0 24 24" role="img" aria-label="Wrapped">
       <defs>
-        <radialGradient id={id} cx="0.28" cy="1.05" r="1.25">
-          <stop offset="0" stopColor="#feda75" />
-          <stop offset="0.22" stopColor="#fa7e1e" />
-          <stop offset="0.48" stopColor="#d62976" />
-          <stop offset="0.74" stopColor="#962fbf" />
-          <stop offset="1" stopColor="#4f5bd5" />
-        </radialGradient>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stopColor="#ffb547" />
+          <stop offset="1" stopColor="#ff3d7f" />
+        </linearGradient>
       </defs>
-      <rect x="1" y="1" width="22" height="22" rx="6.4" fill={`url(#${id})`} />
-      <g fill="none" stroke="#ffffff" strokeWidth="1.9">
-        <rect x="5.2" y="5.2" width="13.6" height="13.6" rx="4.1" />
-        <circle cx="12" cy="12" r="3.3" />
-      </g>
-      <circle cx="16.3" cy="7.7" r="1.05" fill="#ffffff" />
+      <circle cx="12" cy="12" r="11" fill={`url(#${id})`} />
+      <path d={SPARKLE} transform="translate(0.7 0.7)" fill="#ffffff" />
     </svg>
   );
 }

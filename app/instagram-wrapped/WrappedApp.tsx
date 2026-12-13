@@ -96,7 +96,7 @@ function Landing({ error, onOpen, onDemo }: { error?: string; onOpen: (file: Fil
           <a href="https://instagram-wrapped.com/articles/">All guides</a>
           <WrappedAbout />
         </nav>
-        <p className="tw-legal">Made by <a href="https://links.gobadger.app?adj_t=27jlhvwd&amp;adj_label=instagram_wrapped&amp;adj_fallback=https%3A%2F%2Fgobadger.app&amp;adj_redirect_macos=https%3A%2F%2Fgobadger.app">Badger</a>. <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">Open source on GitHub</a>.<br />Not affiliated with Instagram or Meta.</p>
+        <p className="tw-legal">Made by <a href="https://links.gobadger.app?adj_t=27jlhvwd&amp;adj_label=instagram_wrapped&amp;adj_fallback=https%3A%2F%2Fgobadger.app&amp;adj_redirect_macos=https%3A%2F%2Fgobadger.app">Badger</a>. <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">Open source on GitHub</a>.<br />Unofficial. Not affiliated with Instagram or Meta.</p>
       </section>
 
       <section className="tw-page" data-theme="pink" data-state={showGuide ? "active" : "enter"} inert={!showGuide}>

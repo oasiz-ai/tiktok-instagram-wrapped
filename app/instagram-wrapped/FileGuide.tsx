@@ -41,8 +41,8 @@ export default function FileGuide({ active, error, onBack, onOpen, onDemo }: Pro
         }}
       >
         <header className="tw-guide-intro">
-          <h2>Upload your Instagram data to see your Wrapped.</h2>
-          <p>Data stays on your phone in private, never sent to servers, and we never see it. See for yourself, <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">the code is open</a>.</p>
+          <h2>Open your Instagram export to see your Wrapped.</h2>
+          <p>Your file is read right here on your phone. It&apos;s never uploaded or sent to a server, and we never see it. We never ask for your password. See for yourself, <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">the code is open</a>.</p>
         </header>
 
         <Walkthrough active={active} />
@@ -62,7 +62,7 @@ export default function FileGuide({ active, error, onBack, onOpen, onDemo }: Pro
           Open Instagram&apos;s data download page
         </a>
         <button type="button" className="tw-pill tw-pill-wide tw-guide-upload" data-tone="white" onClick={() => input.current?.click()}>
-          Upload my file
+          Open my file
         </button>
         {error && <p className="tw-error" role="alert">{error}</p>}
 
@@ -73,6 +73,7 @@ export default function FileGuide({ active, error, onBack, onOpen, onDemo }: Pro
             </svg>
             Play the demo
           </button>
+          <p className="tw-legal">Unofficial. Not affiliated with Instagram or Meta.</p>
         </footer>
       </div>
     </>

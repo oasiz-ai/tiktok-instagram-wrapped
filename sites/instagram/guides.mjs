@@ -27,7 +27,7 @@ export const guides = [
 <h2>2. Choose JSON and turn off Media</h2>
 <p>Set <strong>Format</strong> to <strong>JSON</strong> and save. Open <strong>Customize information</strong>, untick <strong>Media</strong>, then save and tap <strong>Start export</strong>.</p>
 <h2>3. Download the ZIP and open your Wrapped</h2>
-<p>When Meta notifies you that the file is ready, download the ZIP. On the <a href="/?step=download">Instagram Wrapped file screen</a>, tap <strong>Upload my file</strong> and choose the ZIP. Your browser reads the file on your device, and Badger never receives it. See for yourself, <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">the code is open</a>.</p>
+<p>When Meta notifies you that the file is ready, download the ZIP. On the <a href="/?step=download">Instagram Wrapped file screen</a>, tap <strong>Open my file</strong> and choose the ZIP. Your browser reads the file on your device, and Badger never receives it. See for yourself, <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">the code is open</a>.</p>
 </section>
 <p>For export questions, see <a href="${help}">Meta’s download help</a>.</p>`,
   },
