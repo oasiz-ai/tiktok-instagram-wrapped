@@ -2,7 +2,8 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { pauseMusic, playMusic, stopMusic } from "./lib/music";
-import { SONGS, type TrackId } from "./lib/songs";
+import { SONGS, type Song, type TrackId } from "./lib/songs";
+import { WRAPPED_DOMAIN } from "./share";
 import TikTokLogo from "./TikTokLogo";
 
 type Sound = {
@@ -50,27 +51,58 @@ export function SoundProvider({ chapter, startOn, children }: { chapter: TrackId
     }
   }, []);
 
-  const label = song?.label;
+  const playing = on && !blocked ? song : null;
   return (
     <SoundContext.Provider value={{ on, blocked, toggle }}>
       {children}
       <div className="tw-topbar-centre">
-        {on && song && label ? (
-          <div className="tw-nowplaying" key={label}>
-            <span className="tw-np-bars" aria-hidden="true" data-still={blocked}>
-              <i />
-              <i />
-              <i />
-            </span>
-            <a className="tw-np-label" href={song.link} target="_blank" rel="noreferrer">
-              {label}
-            </a>
-          </div>
-        ) : (
-          <TikTokLogo size={30} />
-        )}
+        <TrackBadge key={playing?.src} song={playing} />
       </div>
     </SoundContext.Provider>
+  );
+}
+
+// Keyed by song so advancing through a run of slides won't restart the title.
+function TrackBadge({ song }: { song: Song | null }) {
+  const [showTitle, setShowTitle] = useState(!!song);
+  const [focused, setFocused] = useState(false);
+
+  useEffect(() => {
+    if (!showTitle || focused) return;
+    const timer = window.setTimeout(() => setShowTitle(false), 1800);
+    return () => window.clearTimeout(timer);
+  }, [showTitle, focused]);
+
+  return (
+    <div className="tw-nowplaying">
+      {song ? (
+        <button
+          type="button"
+          className="tw-np-toggle"
+          aria-label={showTitle ? "Hide song" : "Show current song"}
+          aria-expanded={showTitle}
+          onClick={() => setShowTitle((visible) => !visible)}
+        >
+          <span className="tw-np-bars" aria-hidden="true"><i /><i /><i /></span>
+        </button>
+      ) : (
+        <TikTokLogo size={20} />
+      )}
+      {song && showTitle ? (
+        <a
+          className="tw-np-label"
+          href={song.link}
+          target="_blank"
+          rel="noreferrer"
+          onFocus={() => setFocused(true)}
+          onBlur={() => setFocused(false)}
+        >
+          {song.label}
+        </a>
+      ) : (
+        <strong className="tw-np-domain">{WRAPPED_DOMAIN}</strong>
+      )}
+    </div>
   );
 }
 

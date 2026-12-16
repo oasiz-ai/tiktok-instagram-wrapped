@@ -65,6 +65,7 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
   useEffect(() => {
     if (sharing || shareFile) return;
     const onKey = (event: KeyboardEvent) => {
+      if (event.key === " " && event.target instanceof HTMLButtonElement) return;
       if (event.key === "ArrowRight" || event.key === " ") tap(1) || go(1);
       if (event.key === "ArrowLeft") tap(-1) || go(-1);
       if (event.key === "ArrowDown") go(1);
