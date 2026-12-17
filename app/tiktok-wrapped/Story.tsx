@@ -27,7 +27,7 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
   const [sharing, setSharing] = useState(false);
   const [shareFile, setShareFile] = useState<File | null>(null);
   const [shareError, setShareError] = useState(false);
-  const touch = useRef<{ x: number; y: number; id: number } | null>(null);
+  const touch = useRef<{ x: number; y: number; id: number; bounds: DOMRect; scale: number } | null>(null);
   const activeSection = useRef<HTMLElement | null>(null);
   const backdrop = useBackdrop();
 
@@ -47,7 +47,7 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
       if (sharing) return;
       const next = Math.min(pages.length - 1, Math.max(0, current.current + step));
       if (next === current.current) return;
-    setShareError(false);
+      setShareError(false);
       setHeld(current.current);
       current.current = next;
       setDirection(step);
@@ -76,41 +76,40 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [go, tap, onExit, shareFile, sharing]);
 
-  const setDrag = (section: HTMLElement, dy: number) => {
-    const box = section.getBoundingClientRect();
+  const setDrag = (section: HTMLElement, dy: number, height: number) => {
     const edge = (index === 0 && dy > 0) || (index === pages.length - 1 && dy < 0);
     const offset = edge ? dy * 0.25 : dy;
     section.style.setProperty("--drag", `${offset}`);
     section.dataset.dragging = dy === 0 ? "false" : "true";
-    backdrop.drag(offset / Math.max(1, box.height));
+    backdrop.drag(offset / Math.max(1, height));
   };
   const onPointerDown = (event: React.PointerEvent<HTMLElement>) => {
     if (sharing) return;
     if ((event.target as HTMLElement).closest("button, a, iframe, input, [data-tw-own]")) return;
-    touch.current = { x: event.clientX, y: event.clientY, id: event.pointerId };
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const scale = bounds.height / Math.max(1, event.currentTarget.offsetHeight);
+    touch.current = { x: event.clientX, y: event.clientY, id: event.pointerId, bounds, scale };
     event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onPointerMove = (event: React.PointerEvent<HTMLElement>) => {
     const start = touch.current;
     if (!start || start.id !== event.pointerId) return;
     const dy = event.clientY - start.y;
-    if (Math.abs(dy) > 6) setDrag(event.currentTarget, dy);
+    if (Math.abs(dy) > 6) setDrag(event.currentTarget, dy, start.bounds.height);
   };
   const endDrag = (event: React.PointerEvent<HTMLElement>, cancelled: boolean) => {
     const start = touch.current;
+    if (!start || start.id !== event.pointerId) return;
     touch.current = null;
-    if (!start) return;
-    const section = event.currentTarget;
-    const scale = section.getBoundingClientRect().height / Math.max(1, section.offsetHeight);
+    const { scale, bounds } = start;
     const dx = (event.clientX - start.x) / scale;
     const dy = (event.clientY - start.y) / scale;
-    setDrag(section, 0);
+    setDrag(event.currentTarget, 0, bounds.height);
     if (cancelled) return;
     if (Math.abs(dy) > SWIPE && Math.abs(dy) > Math.abs(dx)) return go(dy < 0 ? 1 : -1);
     if (Math.abs(dx) > SWIPE) return go(dx < 0 ? 1 : -1);
     if (Math.abs(dx) > 10 || Math.abs(dy) > 10) return;
-    const frame = section.getBoundingClientRect();
-    const dir = event.clientX - frame.left < frame.width / 3 ? -1 : 1;
+    const dir = event.clientX - bounds.left < bounds.width / 3 ? -1 : 1;
     if (!tap(dir)) go(dir);
   };
 

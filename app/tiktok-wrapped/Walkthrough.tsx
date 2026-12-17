@@ -35,6 +35,8 @@ export default function Walkthrough({ active }: { active: boolean }) {
     const video = videoRef.current;
     if (!video) return;
     if (active) {
+      // Keep the walkthrough off the network until the guide is opened.
+      if (!video.hasAttribute("src")) video.src = "/wrapped/walkthrough.mp4";
       void video.play().catch(() => {});
     } else {
       video.pause();
@@ -72,11 +74,11 @@ export default function Walkthrough({ active }: { active: boolean }) {
       >
         <video
           ref={videoRef}
-          src="/wrapped/walkthrough.mp4"
+          poster={active ? "/wrapped/walkthrough-poster.jpg" : undefined}
           playsInline
           muted
           autoPlay={active}
-          preload="auto"
+          preload="none"
           loop
           aria-hidden="true"
         />

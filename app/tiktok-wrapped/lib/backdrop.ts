@@ -237,8 +237,15 @@ export function startBackdrop(canvas: HTMLCanvasElement, first: Scene): Backdrop
       gl.viewport(0, 0, width, height);
     }
   };
-  resize();
-  window.addEventListener("resize", resize);
+  // Only read layout when the frame changes, including CSS scale changes.
+  let needsResize = true;
+  const invalidateSize = () => {
+    needsResize = true;
+    if (reduce && !document.hidden && !stopped) {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(draw);
+    }
+  };
 
   const setScenes = () => {
     gl.uniform1i(uKindA, KIND_INDEX[from.kind]);
@@ -251,7 +258,10 @@ export function startBackdrop(canvas: HTMLCanvasElement, first: Scene): Backdrop
   setScenes();
 
   const render = (now: number) => {
-    resize();
+    if (needsResize) {
+      resize();
+      needsResize = false;
+    }
     const mix = Math.min(1, Math.max(0, (now - turnStart) / (booming ? BOOM_MS : TURN_MS)));
     dragShown += (dragOffset - dragShown) * 0.35;
     gl.uniform2f(uSize, canvas.width, canvas.height);
@@ -269,6 +279,11 @@ export function startBackdrop(canvas: HTMLCanvasElement, first: Scene): Backdrop
     if (!reduce || mix < 1) frame = requestAnimationFrame(draw);
   };
   frame = requestAnimationFrame(draw);
+
+  const observer = new ResizeObserver(invalidateSize);
+  observer.observe(canvas);
+  window.addEventListener("resize", invalidateSize);
+  window.visualViewport?.addEventListener("resize", invalidateSize);
 
   const onVisible = () => {
     cancelAnimationFrame(frame);
@@ -309,7 +324,9 @@ export function startBackdrop(canvas: HTMLCanvasElement, first: Scene): Backdrop
     stop() {
       stopped = true;
       cancelAnimationFrame(frame);
-      window.removeEventListener("resize", resize);
+      observer.disconnect();
+      window.removeEventListener("resize", invalidateSize);
+      window.visualViewport?.removeEventListener("resize", invalidateSize);
       document.removeEventListener("visibilitychange", onVisible);
     },
   };
