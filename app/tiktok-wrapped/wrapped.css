@@ -30,6 +30,7 @@
   position: fixed;
   inset: 0;
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
   overflow: hidden;
   background: #000;
@@ -60,26 +61,41 @@
   --accent-glow-soft: #221650;
 }
 
+/* Keep the story's design dimensions and positioning stable through hydration. */
 .tw-frame {
+  --tw-scale: min(1, calc(0.94 * var(--tw-vh, 874) / 874));
   position: relative;
   width: 402px;
   height: 874px;
-  flex: none;
   overflow: hidden;
   background: var(--bg);
-  transform: scale(var(--tw-scale, 1));
-  transform-origin: center center;
+  transform: scale(var(--tw-scale));
 }
-.tw-root:not([data-phone]) .tw-frame {
-  width: min(402px, 100vw);
-  height: min(874px, 100dvh);
+@supports (transform: scale(calc(100dvh / 1px))) {
+  .tw-frame {
+    --tw-vw: calc(100vw / 1px);
+    --tw-vh: calc(100dvh / 1px);
+  }
 }
-.tw-root[data-phone="true"] .tw-frame { position: absolute; left: 50%; top: 0; transform-origin: 50% 0; transform: translateX(-50%) scale(var(--tw-scale)); }
-.tw-root[data-phone="false"] .tw-frame {
-  border-radius: 36px;
-  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+@media (max-width: 639.98px) {
+  .tw-frame {
+    --tw-scale: min(calc(var(--tw-vw, 402) / 402), calc(var(--tw-vh, 540) / 540));
+    position: absolute;
+    left: 50%;
+    top: 0;
+    height: calc(100vh / var(--tw-scale));
+    height: calc(100dvh / var(--tw-scale));
+    transform-origin: 50% 0;
+    transform: translateX(-50%) scale(var(--tw-scale));
+  }
 }
-.tw-root[data-phone="false"] { --safe-top: 0px; --safe-bottom: 0px; }
+@media (min-width: 640px) {
+  .tw-root { --safe-top: 0px; --safe-bottom: 0px; }
+  .tw-frame {
+    border-radius: 36px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  }
+}
 
 .tw-backdrop {
   position: absolute;
@@ -844,7 +860,9 @@ a.tw-pill-wide { box-sizing: border-box; }
   background: #1c1924e8;
   text-decoration: none;
 }
-.tw-root[data-phone="true"] .tw-guide-site { display: none; }
+@media (max-width: 639.98px) {
+  .tw-guide-site { display: none; }
+}
 .tw-guide-footer {
   margin-top: auto;
   padding-top: 24px;

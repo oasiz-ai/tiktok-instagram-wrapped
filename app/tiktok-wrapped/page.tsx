@@ -13,13 +13,15 @@ const TITLE = "TikTok Wrapped 2026 – Free Watch Time & Stats";
 const DESCRIPTION =
   "Get your free TikTok Wrapped 2026. See your estimated watch time, video count and longest scroll. Try a demo or open your TikTok export right on your device.";
 const SITE_NAME = "TikTok Wrapped";
+const ICON = "/brand/tiktok-wrapped.png";
 
 export const metadata: Metadata = {
+  applicationName: SITE_NAME,
   title: { absolute: TITLE },
   description: DESCRIPTION,
   alternates: { canonical: HOME },
   robots: { index: true, follow: true },
-  icons: { icon: "/badger-mark.svg", apple: "/apple-icon.png" },
+  icons: { icon: { url: ICON, type: "image/png", sizes: "192x192" }, apple: ICON },
   openGraph: {
     type: "website",
     url: HOME,
@@ -37,7 +39,13 @@ export default function WrappedPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify({ "@context": "https://schema.org", "@type": "WebSite", name: SITE_NAME, url: HOME }),
+          __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: SITE_NAME,
+            alternateName: "TikTok Wrapped 2026",
+            url: HOME,
+          }),
         }}
       />
       <WrappedApp fontClass={`${display.variable} ${body.variable} ${wordmark.variable}`} />

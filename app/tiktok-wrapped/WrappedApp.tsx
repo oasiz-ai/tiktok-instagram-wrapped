@@ -15,33 +15,6 @@ import WrappedAbout from "./WrappedAbout";
 
 type Phase = { kind: "landing"; error?: string } | { kind: "reading"; note: string } | { kind: "story"; stats: WrappedStats; sample: boolean };
 
-const DESIGN_WIDTH = 402;
-
-function useFrame() {
-  const [frame, setFrame] = useState<{ scale: number; height: number; phone: boolean }>();
-  useEffect(() => {
-    const update = () => {
-      const width = window.visualViewport?.width ?? window.innerWidth;
-      const height = window.visualViewport?.height ?? window.innerHeight;
-      if (width < 640) {
-        const scale = Math.min(width / DESIGN_WIDTH, height / 540);
-        setFrame({ scale, height: height / scale, phone: true });
-      } else {
-        const scale = Math.min(1, (height * 0.94) / 874);
-        setFrame({ scale, height: 874, phone: false });
-      }
-    };
-    update();
-    window.addEventListener("resize", update);
-    window.visualViewport?.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("resize", update);
-      window.visualViewport?.removeEventListener("resize", update);
-    };
-  }, []);
-  return frame;
-}
-
 async function readFile(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
   if (looksLikeZip(buffer)) return readJsonFromZip(buffer);
@@ -128,10 +101,24 @@ function Reading({ note }: { note: string }) {
 }
 
 export default function WrappedApp({ fontClass }: { fontClass: string }) {
-  const frame = useFrame();
+  const frame = useRef<HTMLDivElement>(null);
   const [phase, setPhase] = useState<Phase>({ kind: "landing" });
   const [startAt, setStartAt] = useState<string | undefined>();
   const [soundOn, setSoundOn] = useState(false);
+
+  useEffect(() => {
+    // Older browsers can't divide CSS lengths. Supply the same unitless
+    // viewport dimensions without changing how the frame is positioned.
+    if (CSS.supports("transform", "scale(calc(100dvh / 1px))")) return;
+    const update = () => {
+      const style = frame.current?.style;
+      style?.setProperty("--tw-vw", String(window.innerWidth));
+      style?.setProperty("--tw-vh", String(window.innerHeight));
+    };
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   const open = useCallback(async (file: File) => {
     setSoundOn(true);
@@ -160,8 +147,8 @@ export default function WrappedApp({ fontClass }: { fontClass: string }) {
   }, [sample]);
 
   return (
-    <div className={`tw-root ${fontClass}`} data-theme="cyan" data-phone={frame?.phone} onClickCapture={wakeMusic}>
-      <div className="tw-frame" style={frame && { ["--tw-scale" as string]: frame.scale, height: `${frame.height}px` }}>
+    <div className={`tw-root ${fontClass}`} data-theme="cyan" onClickCapture={wakeMusic}>
+      <div className="tw-frame" ref={frame}>
         <BackdropProvider>
         {phase.kind === "story" ? (
           <Story stats={phase.stats} startAt={phase.sample ? startAt : undefined} soundOn={soundOn} onExit={() => setPhase({ kind: "landing" })} />
