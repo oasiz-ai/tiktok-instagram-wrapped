@@ -774,23 +774,47 @@ function CouldHave({ stats }: PageProps) {
   );
 }
 
+const invitationCopy = {
+  a: {
+    title: "Spend 2027 on something you love.",
+    body: "Badger is a personal agent for iPhone that gets you off the apps that eat your time and into something you actually want to do.",
+    button: "Get Badger, free",
+  },
+  // Archived sample only. The live assignment never selects B.
+  b: {
+    title: "Want a different Wrapped in 2027?",
+    body: "When you hit your limit, Badger blocks TikTok on your iPhone and nudges you toward a goal you chose, like reading a few pages.",
+    button: "Get Badger, free",
+  },
+  c: {
+    title: "Make your 2027 Wrapped better.",
+    body: (
+      <span style={{ display: "block", textWrap: "balance" }}>
+        Join thousands of people who are<br />
+        life&nbsp;maxing, hobby&nbsp;maxing, and<br />
+        scrolling less with Badger.
+      </span>
+    ),
+    button: "Get Badger for free",
+  },
+};
+
 function Badger({ invite }: PageProps) {
+  const copy = invitationCopy[invite.variant];
   return (
     <div className="tw-center tw-invitation">
       <In kind="pop" className="tw-badger-bloom">
         <BadgerLogo size={84} />
       </In>
       <In as="h2" className="tw-display tw-big" d={350}>
-        {invite.question ? "Want a different Wrapped in 2027?" : "Spend 2027 on something you love."}
+        {copy.title}
       </In>
       <In as="p" kind="fade" className="tw-body" d={1000}>
-        {invite.question
-          ? "When you hit your limit, Badger blocks TikTok on your iPhone and nudges you toward a goal you chose, like reading a few pages."
-          : "Badger is a personal agent for iPhone that gets you off the apps that eat your time and into something you actually want to do."}
+        {copy.body}
       </In>
       <In d={1400} className="tw-invite-action">
         <a className="tw-pill" data-tone="key" href={invite.link("story")} onClick={() => invite.tap("story")} target="_blank" rel="noreferrer">
-          Get Badger, free
+          {copy.button}
         </a>
       </In>
     </div>

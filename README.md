@@ -47,9 +47,9 @@ npm run preview:tiktok      # serves sites/tiktok/dist with Wrangler
 
 ## Preview the TikTok invitation
 
-Use `?sample&page=badger` for the original or `?sample&page=badger&copy=b` for the question. Neither preview enters the test. Run `node --test scripts/invitation.test.mjs` on Node 24 to check assignment, link tags, counters and the automatic stop.
+Use `?sample&page=badger` for the original, `?sample&page=badger&copy=c` for the new invitation, or `?sample&page=badger&copy=b` for the archived question. No preview enters the test. Run `node --test scripts/invitation.test.mjs` on Node 24 to check assignment, link tags, counters and the automatic stop.
 
-For your own Worker, replace the database binding in `sites/tiktok/wrangler.jsonc` with your own D1 database and initialize it with `sites/tiktok/invite.sql`. With the switch off or unavailable the story uses the original. The `check` phase shows the original to both groups. Only `live` changes the text for group B. A scheduled review checks for large regressions every five minutes, allowing at least ten minutes for visitors to finish. The private `score` view separates these phases. Save counts mean taps, and share counts mean the system share dialog reported success.
+For your own Worker, replace the database binding in `sites/tiktok/wrangler.jsonc` with your own D1 database and initialize it with `sites/tiktok/invite.sql`. With the switch off or unavailable the story uses the original. The `experiments` row for `ac` controls the 50/50 A/C round. The original `control` row belongs to the previous round. Old and new clients ignore each other’s phase. Tabs that recorded an earlier A/B exposure skip this test. A scheduled review checks for large regressions every five minutes, allowing at least ten minutes for visitors to finish. In the private `score` view, `ac` compares A and C, `live` holds the previous A/B comparison, and `check` holds the original preflight. Late events from the previous round have a 15-minute grace period in their original counters. The Adjust campaigns are `tw27_ac`, `tw27_live` and `tw27_check` respectively. Save counts mean taps, and share counts mean the system share dialog reported success.
 
 ## Checking the live site against this code
 

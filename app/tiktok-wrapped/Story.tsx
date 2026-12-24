@@ -33,10 +33,10 @@ export default function Story({ demo, stats, onExit, startAt, soundOn }: Props) 
   const backdrop = useBackdrop();
 
   // Fetch off the critical path. Adjacent slides are pre-rendered, never counted.
-  const config = useRef<{ phase: "live" | "check"; slot: number; at: number } | null>(null);
+  const config = useRef<{ phase: "ac"; slot: number; at: number } | null>(null);
   const entered = useRef(false);
   const [invite, setInvite] = useState(() => invitation(null, demo,
-    demo && new URLSearchParams(window.location.search).get("copy") === "b"));
+    demo ? new URLSearchParams(window.location.search).get("copy") : null));
   useEffect(() => {
     if (demo) return;
     let cancelled = false;

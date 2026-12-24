@@ -8,6 +8,17 @@ CREATE TABLE IF NOT EXISTS control (
 INSERT OR IGNORE INTO control(id,phase,started,ends)
 VALUES(1,'off',0,unixepoch('2027-01-01T08:00:00Z'));
 
+-- The original control row and all A/B counts are retained for historical reporting.
+CREATE TABLE IF NOT EXISTS experiments (
+  phase TEXT PRIMARY KEY,
+  status TEXT NOT NULL CHECK(status IN ('off','live','paused','closed')),
+  started INTEGER NOT NULL,
+  ends INTEGER NOT NULL,
+  reason TEXT NOT NULL DEFAULT ''
+);
+INSERT OR IGNORE INTO experiments(phase,status,started,ends)
+VALUES('ac','off',0,unixepoch('2027-01-01T08:00:00Z'));
+
 CREATE TABLE IF NOT EXISTS counts (
   phase TEXT NOT NULL, slot INTEGER NOT NULL, arm TEXT NOT NULL,
   seen INTEGER NOT NULL DEFAULT 0, card INTEGER NOT NULL DEFAULT 0,
