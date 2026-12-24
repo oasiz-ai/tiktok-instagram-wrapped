@@ -9,6 +9,7 @@ import { sampleExportJson } from "./lib/sample";
 import { wakeMusic } from "./lib/music";
 import { BackdropProvider, useScene } from "./parts";
 import Story from "./Story";
+import { taggedLink } from "./lib/invitation";
 import TikTokLogo from "./TikTokLogo";
 import FileGuide, { shouldOpenFileGuide } from "./FileGuide";
 import WrappedAbout from "./WrappedAbout";
@@ -75,7 +76,7 @@ function Landing({ error, onOpen, onDemo }: { error?: string; onOpen: (file: Fil
           <a href="https://tiktok-wrapped.com/articles/">All guides</a>
           <WrappedAbout />
         </nav>
-        <p className="tw-legal">Made by <a href="https://links.gobadger.app?adj_t=27x29nzw&amp;adj_label=tiktok_wrapped&amp;adj_fallback=https%3A%2F%2Fgobadger.app&amp;adj_redirect_macos=https%3A%2F%2Fgobadger.app">Badger</a>. <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">Open source on GitHub</a>.<br />Not affiliated with TikTok.</p>
+        <p className="tw-legal">Made by <a href={taggedLink("landing", "entry")}>Badger</a>. <a href="https://github.com/oasiz-ai/tiktok-instagram-wrapped">Open source on GitHub</a>.<br />Not affiliated with TikTok.</p>
       </section>
 
       <section className="tw-page" data-theme="red" data-state={showGuide ? "active" : "enter"} inert={!showGuide}>
@@ -151,7 +152,7 @@ export default function WrappedApp({ fontClass }: { fontClass: string }) {
       <div className="tw-frame" ref={frame}>
         <BackdropProvider>
         {phase.kind === "story" ? (
-          <Story stats={phase.stats} startAt={phase.sample ? startAt : undefined} soundOn={soundOn} onExit={() => setPhase({ kind: "landing" })} />
+          <Story stats={phase.stats} demo={phase.sample} startAt={phase.sample ? startAt : undefined} soundOn={soundOn} onExit={() => setPhase({ kind: "landing" })} />
         ) : phase.kind === "reading" ? (
           <Reading note={phase.note} />
         ) : (

@@ -7,10 +7,10 @@ import type { TrackId } from "./lib/songs";
 import { BadgerLogo, GROUND, In, MONTHS, MONTHS_LONG, WEEKDAYS, Warp, formatDay, formatDuration, hourLabel, nf, useAfterLeave, useBackdrop, useClock, useCountUp, useTapSteps, type Theme } from "./parts";
 import { Climb, LANDMARKS } from "./landmarks";
 import TikTokLogo from "./TikTokLogo";
-
-const BADGER_URL = "https://links.gobadger.app?adj_t=27x29nzw&adj_label=tiktok_wrapped&adj_fallback=https%3A%2F%2Fgobadger.app&adj_redirect_macos=https%3A%2F%2Fgobadger.app";
+import type { Invitation } from "./lib/invitation";
 
 type PageProps = {
+  invite: Invitation;
   stats: WrappedStats;
   active: boolean;
   live: boolean;
@@ -774,20 +774,22 @@ function CouldHave({ stats }: PageProps) {
   );
 }
 
-function Badger() {
+function Badger({ invite }: PageProps) {
   return (
-    <div className="tw-center">
+    <div className="tw-center tw-invitation">
       <In kind="pop" className="tw-badger-bloom">
         <BadgerLogo size={84} />
       </In>
       <In as="h2" className="tw-display tw-big" d={350}>
-        Spend 2027 on something you love.
+        {invite.question ? "Want a different Wrapped in 2027?" : "Spend 2027 on something you love."}
       </In>
       <In as="p" kind="fade" className="tw-body" d={1000}>
-        Badger is a personal agent for iPhone that gets you off the apps that eat your time and into something you actually want to do.
+        {invite.question
+          ? "When you hit your limit, Badger blocks TikTok on your iPhone and nudges you toward a goal you chose, like reading a few pages."
+          : "Badger is a personal agent for iPhone that gets you off the apps that eat your time and into something you actually want to do."}
       </In>
-      <In d={1400} style={{ marginTop: 26 }}>
-        <a className="tw-pill" data-tone="key" href={BADGER_URL} target="_blank" rel="noreferrer">
+      <In d={1400} className="tw-invite-action">
+        <a className="tw-pill" data-tone="key" href={invite.link("story")} onClick={() => invite.tap("story")} target="_blank" rel="noreferrer">
           Get Badger, free
         </a>
       </In>
@@ -795,7 +797,7 @@ function Badger() {
   );
 }
 
-function Share({ stats, onShare, sharing }: PageProps) {
+function Share({ stats, onShare, sharing, invite }: PageProps) {
   const rows = [
     ["Minutes scrolled", nf.format(stats.minutes)],
     ["Videos watched", nf.format(stats.videos)],
@@ -843,7 +845,7 @@ function Share({ stats, onShare, sharing }: PageProps) {
         >
           {sharing ? "Making it..." : "Share"}
         </button>
-        <a className="tw-pill" data-tone="key" href={BADGER_URL} target="_blank" rel="noreferrer">
+        <a className="tw-pill" data-tone="key" href={invite.link("share")} onClick={() => invite.tap("share")} target="_blank" rel="noreferrer">
           <img src="/brand/badger-logo.png" alt="" width={22} height={22} style={{ borderRadius: 6 }} />
           Get Badger
         </a>
@@ -1041,6 +1043,6 @@ export const PAGES: PageDef[] = [
     share: true,
     render: (p) => <CouldHave {...p} />,
   },
-  { id: "badger", theme: "cyan", field: "ripples", timer: 3, track: "outro", render: () => <Badger /> },
+  { id: "badger", theme: "cyan", field: "ripples", timer: 3, track: "outro", render: (p) => <Badger {...p} /> },
   { id: "share", theme: "red", field: "swirls", calm: true, timer: 1, track: "outro", render: (p) => <Share {...p} /> },
 ];

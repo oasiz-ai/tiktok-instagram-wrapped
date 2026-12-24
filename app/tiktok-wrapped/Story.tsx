@@ -3,18 +3,19 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { WrappedStats } from "./lib/stats";
 import { PAGES, PageShell } from "./pages";
+import { assign, invitation, invitationConfig } from "./lib/invitation";
 import { GROUND, TapStepsContext, useBackdrop, type TapStep } from "./parts";
 import { SoundButton, SoundProvider } from "./sound";
 import { storyFile } from "./share";
 import SharePreview from "./SharePreview";
 import { snapCard, snapPage } from "./snapshot";
 
-type Props = { stats: WrappedStats; onExit: () => void; startAt?: string; soundOn: boolean };
+type Props = { demo: boolean; stats: WrappedStats; onExit: () => void; startAt?: string; soundOn: boolean };
 
 const SWIPE = 56;
 const LEAVE_MS = 700;
 
-export default function Story({ stats, onExit, startAt, soundOn }: Props) {
+export default function Story({ demo, stats, onExit, startAt, soundOn }: Props) {
   const pages = useMemo(() => PAGES.filter((page) => !page.skip?.(stats)), [stats]);
   const first = Math.max(0, pages.findIndex((page) => page.id === startAt));
   const [index, setIndex] = useState(first);
@@ -31,7 +32,25 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
   const activeSection = useRef<HTMLElement | null>(null);
   const backdrop = useBackdrop();
 
+  // Fetch off the critical path. Adjacent slides are pre-rendered, never counted.
+  const config = useRef<{ phase: "live" | "check"; slot: number; at: number } | null>(null);
+  const entered = useRef(false);
+  const [invite, setInvite] = useState(() => invitation(null, demo,
+    demo && new URLSearchParams(window.location.search).get("copy") === "b"));
+  useEffect(() => {
+    if (demo) return;
+    let cancelled = false;
+    void invitationConfig().then(value => {
+      if (!cancelled && value) config.current = { ...value, at: Date.now() };
+    });
+    return () => { cancelled = true; };
+  }, [demo]);
+
   const page = pages[index];
+  useEffect(() => {
+    if (page.id === "badger") invite.count("seen");
+    if (page.id === "share") invite.count("card");
+  }, [page.id, invite]);
   useEffect(() => {
     setReady(false);
     const timer = window.setTimeout(() => setReady(true), page.timer * 1000 + 220);
@@ -47,13 +66,21 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
       if (sharing) return;
       const next = Math.min(pages.length - 1, Math.max(0, current.current + step));
       if (next === current.current) return;
+      if (pages[next].id === "badger" && !entered.current && !demo) {
+        entered.current = true;
+        const ready = config.current;
+        if (ready && Date.now() - ready.at < 300000) {
+          const test = assign({ phase: ready.phase, slot: ready.slot });
+          setInvite(invitation(test, false));
+        }
+      }
       setShareError(false);
       setHeld(current.current);
       current.current = next;
       setDirection(step);
       setIndex(next);
     },
-    [pages.length, sharing],
+    [pages, sharing, demo],
   );
 
   useEffect(() => {
@@ -124,7 +151,9 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
         ? await snapCard(card)
         : await snapPage(section, { background: backdrop.paint, ground: GROUND });
       setShareFile(await storyFile(canvas, stats.year));
+      if (card) invite.count("preview");
     } catch {
+      if (page.id === "share") invite.count("failed");
       setShareError(true);
     } finally {
       setSharing(false);
@@ -148,13 +177,14 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
             data-state={state}
             data-live={live}
             aria-hidden={!active}
+            inert={!active && (def.id === "badger" || def.id === "share")}
             onPointerDown={active ? onPointerDown : undefined}
             onPointerMove={active ? onPointerMove : undefined}
             onPointerUp={active ? (event) => endDrag(event, false) : undefined}
             onPointerCancel={active ? (event) => endDrag(event, true) : undefined}
           >
             <PageShell def={def} active={live}>
-              {def.render({ stats, active, live, next: () => go(1), onShare: sharePage, sharing })}
+              {def.render({ stats, invite, active, live, next: () => go(1), onShare: sharePage, sharing })}
             </PageShell>
           </section>
         );
@@ -204,7 +234,7 @@ export default function Story({ stats, onExit, startAt, soundOn }: Props) {
       </div>
 
       {shareError && <p className="tw-share-error" role="status">Couldn’t make the image. Try sharing again.</p>}
-      {shareFile && <SharePreview file={shareFile} onClose={() => setShareFile(null)} />}
+      {shareFile && <SharePreview onAction={page.id === "share" ? invite.action : undefined} file={shareFile} onClose={() => setShareFile(null)} />}
 
       <div className="tw-progress" aria-hidden="true">
         {pages.map((def, at) => (

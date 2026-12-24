@@ -3,12 +3,16 @@
   "name": "tiktok-wrapped",
   "main": "./worker.mjs",
   "compatibility_date": "2026-09-01",
+  "d1_databases": [
+    { "binding": "INVITE_DB", "database_name": "wrapped-copy-2027", "database_id": "cbeed208-d9c2-4ef0-ac91-60ae54e64659" }
+  ],
+  "triggers": { "crons": ["*/5 * * * *"] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "404-page",
     "html_handling": "auto-trailing-slash",
-    "run_worker_first": ["/wrapped/walkthrough.mp4", "/media-kit/recap.mp4"]
+    "run_worker_first": ["/_tw/*", "/wrapped/walkthrough.mp4", "/media-kit/recap.mp4"]
   },
   "routes": [
     { "pattern": "tiktok-wrapped.com", "custom_domain": true },

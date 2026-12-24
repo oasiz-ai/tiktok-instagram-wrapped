@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { WRAPPED_URL } from "./share";
 
-export default function SharePreview({ file, onClose }: { file: File; onClose: () => void }) {
+export default function SharePreview({ file, onClose, onAction }: { file: File; onClose: () => void; onAction?: (kind: "shared" | "save" | "copied") => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const link = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState("");
@@ -25,6 +25,7 @@ export default function SharePreview({ file, onClose }: { file: File; onClose: (
   const share = async () => {
     try {
       await navigator.share(payload);
+      onAction?.("shared");
     } catch (error) {
       if (!(error instanceof DOMException && error.name === "AbortError")) {
         setFeedback("Save the image or copy the link to share it.");
@@ -35,6 +36,7 @@ export default function SharePreview({ file, onClose }: { file: File; onClose: (
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(WRAPPED_URL);
+      onAction?.("copied");
       setFeedback("Link copied");
     } catch {
       link.current?.focus();
@@ -61,7 +63,7 @@ export default function SharePreview({ file, onClose }: { file: File; onClose: (
       {preview && <img className="tw-share-preview-image" src={preview} alt="Your slide as a story image" />}
       <div className="tw-share-preview-actions">
         {canShare && <button type="button" className="tw-pill" data-tone="white" onClick={share}>Share image and link</button>}
-        {preview && <a className="tw-pill" data-tone={canShare ? "ghost" : "white"} href={preview} download={file.name}>Save image</a>}
+        {preview && <a className="tw-pill" data-tone={canShare ? "ghost" : "white"} href={preview} onClick={() => onAction?.("save")} download={file.name}>Save image</a>}
       </div>
       <div className="tw-share-preview-link">
         <input ref={link} aria-label="Story link" value={WRAPPED_URL} readOnly />

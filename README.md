@@ -12,7 +12,7 @@ You can check this yourself:
 - **The browser's own rules.** Each site sends a Content Security Policy (`scripts/build-site.mjs`) that only lets the page connect to its own domain and to Cloudflare Web Analytics, which counts page views without cookies. The browser blocks any other connection.
 - **Your network tab.** Open your browser's developer tools, load your file and watch the requests. You will see the page's own files and nothing carrying your data.
 
-The share image is drawn in the browser too, and only leaves your device if you choose to share or save it. The only thing the site keeps in your browser is which step of the export guide you were on.
+The share image is drawn in the browser too, and only leaves your device if you choose to share or save it. The export guide can remember your step. On TikTok Wrapped we also compare two versions of the optional Badger slide for iPhone. Session storage remembers a group, a five-minute time bucket and which actions this tab already counted. The site counts slide views, button taps, final-card views, share actions and image-generation failures in aggregate on its own domain. The counters never receive your file, watch time, username, personal results or any visitor ID. The Badger link tells Adjust which version and button you tapped. The demo is separate and sends no experiment events.
 
 ## What is in this repository
 
@@ -44,6 +44,12 @@ To build a whole site as it is served:
 npm run build:tiktok        # or build:instagram
 npm run preview:tiktok      # serves sites/tiktok/dist with Wrangler
 ```
+
+## Preview the TikTok invitation
+
+Use `?sample&page=badger` for the original or `?sample&page=badger&copy=b` for the question. Neither preview enters the test. Run `node --test scripts/invitation.test.mjs` on Node 24 to check assignment, link tags, counters and the automatic stop.
+
+For your own Worker, replace the database binding in `sites/tiktok/wrangler.jsonc` with your own D1 database and initialize it with `sites/tiktok/invite.sql`. With the switch off or unavailable the story uses the original. The `check` phase shows the original to both groups. Only `live` changes the text for group B. A scheduled review checks for large regressions every five minutes, allowing at least ten minutes for visitors to finish. The private `score` view separates these phases. Save counts mean taps, and share counts mean the system share dialog reported success.
 
 ## Checking the live site against this code
 

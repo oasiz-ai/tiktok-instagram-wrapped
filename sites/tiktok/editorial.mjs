@@ -55,7 +55,7 @@ export function publishEditorial(dist, origin) {
 <main><p class="crumb"><a href="/">TikTok Wrapped</a> / ${article ? '<a href="/articles/">Guides</a>' : page === faq ? "FAQ" : "Guides"}</p><h1>${title}</h1>
 <p class="lead">${escape(page.intro)}</p>${article && !page.walkthrough ? '<p class="byline">By Badger · <time datetime="2026-12-08">December 8, 2026</time></p>' : ""}
 ${walkthrough}${body}${related}${page.walkthrough ? "" : '<a class="cta" href="/">Get your TikTok Wrapped</a>'}</main>
-<footer><div class="bar"><span>Made by <a href="https://links.gobadger.app?adj_t=27x29nzw&amp;adj_label=tiktok_wrapped&amp;adj_fallback=https%3A%2F%2Fgobadger.app&amp;adj_redirect_macos=https%3A%2F%2Fgobadger.app">Badger</a>. Independent of TikTok.</span><a href="/faq/">TikTok Wrapped FAQ</a></div></footer></body></html>`;
+<footer><div class="bar"><span>Made by <a href="https://links.gobadger.app?adj_t=27x29nzw&amp;adj_label=tiktok_wrapped&amp;adj_campaign=tw27_other&amp;adj_adgroup=entry&amp;adj_creative=editorial&amp;adj_fallback=https%3A%2F%2Fgobadger.app&amp;adj_redirect_macos=https%3A%2F%2Fgobadger.app">Badger</a>. Independent of TikTok.</span><a href="/faq/">TikTok Wrapped FAQ</a></div></footer></body></html>`;
     const dir = path.join(dist, page.path);
     mkdirSync(dir, { recursive: true });
     writeFileSync(path.join(dir, "index.html"), html);

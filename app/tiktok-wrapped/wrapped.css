@@ -713,6 +713,20 @@ a.tw-pill-wide { box-sizing: border-box; }
 .tw-badger-logo img { width: var(--size); height: var(--size); border-radius: 23%; display: block; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45); }
 .tw-badger-logo b { font: 400 calc(var(--size) * 0.72)/1 var(--font-wordmark), "Chewy", system-ui; color: var(--fg); letter-spacing: 0.01em; }
 .tw-badger-bloom { margin-bottom: 26px; }
+.tw-invitation .tw-display { text-wrap: balance; }
+.tw-invite-action { margin-top: 26px; }
+/* A quick tap through the recap must not open the store before the button appears. */
+.tw-invite-action a, .tw-share-actions a { visibility: hidden; }
+[data-state="active"] :is(.tw-invite-action, .tw-share-actions) a {
+  visibility: visible;
+  transition: visibility 0s linear calc(var(--d, 0) * 1ms + 320ms);
+}
+@media (max-width: 639.98px) and (min-aspect-ratio: 3/5) {
+  .tw-invitation .tw-display { font-size: 30px; }
+  .tw-invitation .tw-badger-bloom { margin-bottom: 18px; }
+  .tw-invitation .tw-body, .tw-invite-action { margin-top: 18px; }
+  .tw-invitation .tw-badger-logo { --size: 62px !important; }
+}
 
 .tw-intro {
   position: absolute;
