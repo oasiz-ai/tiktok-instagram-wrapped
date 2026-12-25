@@ -1,4 +1,4 @@
-import { handleInvite, review } from "./invite.mjs";
+import { handleInvite } from "./invite.mjs";
 
 function getRange(header, size) {
   const match = /^bytes=(\d*)-(\d*)$/i.exec(header.trim());
@@ -15,17 +15,10 @@ function getRange(header, size) {
 }
 
 export default {
-  async scheduled(_event, env) {
-    await review(env.INVITE_DB);
-  },
-
   async fetch(request, env) {
-    if (new URL(request.url).pathname.startsWith("/_tw/")) {
-      return handleInvite(request, env.INVITE_DB).catch(() =>
-        new Response(null, { status: 503, headers: { "Cache-Control": "no-store" } }));
-    }
+    const { pathname } = new URL(request.url);
+    if (pathname.startsWith("/_tw/")) return handleInvite(request);
     const range = request.headers.get("Range");
-    const pathname = new URL(request.url).pathname;
     const video = pathname === "/wrapped/walkthrough.mp4" ||
       pathname === "/media-kit/recap.mp4";
     if (request.method !== "GET" || !range || !video) {

@@ -12,7 +12,7 @@ You can check this yourself:
 - **The browser's own rules.** Each site sends a Content Security Policy (`scripts/build-site.mjs`) that only lets the page connect to its own domain and to Cloudflare Web Analytics, which counts page views without cookies. The browser blocks any other connection.
 - **Your network tab.** Open your browser's developer tools, load your file and watch the requests. You will see the page's own files and nothing carrying your data.
 
-The share image is drawn in the browser too, and only leaves your device if you choose to share or save it. The export guide can remember your step. On TikTok Wrapped we also compare two versions of the optional Badger slide for iPhone. Session storage remembers a group, a five-minute time bucket and which actions this tab already counted. The site counts slide views, button taps, final-card views, share actions and image-generation failures in aggregate on its own domain. The counters never receive your file, watch time, username, personal results or any visitor ID. The Badger link tells Adjust which version and button you tapped. The demo is separate and sends no experiment events.
+The share image is drawn in the browser too, and only leaves your device if you choose to share or save it. The export guide can remember your step. The Badger links on TikTok Wrapped tell Adjust which button was tapped and whether it was in the sample. They contain no personal recap data.
 
 ## What is in this repository
 
@@ -47,9 +47,9 @@ npm run preview:tiktok      # serves sites/tiktok/dist with Wrangler
 
 ## Preview the TikTok invitation
 
-Use `?sample&page=badger` for the original, `?sample&page=badger&copy=c` for the new invitation, or `?sample&page=badger&copy=b` for the archived question. No preview enters the test. Run `node --test scripts/invitation.test.mjs` on Node 24 to check assignment, link tags, counters and the automatic stop.
+Use `?sample&page=badger` to see the original Badger slide shown in all recaps. The archived question is available only at `?sample&page=badger&copy=b`. Earlier links to C show the original.
 
-For your own Worker, replace the database binding in `sites/tiktok/wrangler.jsonc` with your own D1 database and initialize it with `sites/tiktok/invite.sql`. With the switch off or unavailable the story uses the original. The `experiments` row for `ac` controls the 50/50 A/C round. The original `control` row belongs to the previous round. Old and new clients ignore each other’s phase. Tabs that recorded an earlier A/B exposure skip this test. A scheduled review checks for large regressions every five minutes, allowing at least ten minutes for visitors to finish. In the private `score` view, `ac` compares A and C, `live` holds the previous A/B comparison, and `check` holds the original preflight. Late events from the previous round have a 15-minute grace period in their original counters. The Adjust campaigns are `tw27_ac`, `tw27_live` and `tw27_check` respectively. Save counts mean taps, and share counts mean the system share dialog reported success.
+The invitation tests are closed. New recaps skip assignment and event collection. The Worker tells older clients the test is off and no longer needs a database or scheduled review. The historical schema remains in `sites/tiktok/invite.sql`. Run `node --test scripts/invitation.test.mjs` on Node 24 to check the invitation, Adjust links and legacy endpoints.
 
 ## Checking the live site against this code
 

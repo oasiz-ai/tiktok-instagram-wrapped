@@ -786,17 +786,6 @@ const invitationCopy = {
     body: "When you hit your limit, Badger blocks TikTok on your iPhone and nudges you toward a goal you chose, like reading a few pages.",
     button: "Get Badger, free",
   },
-  c: {
-    title: "Make your 2027 Wrapped better.",
-    body: (
-      <span style={{ display: "block", textWrap: "balance" }}>
-        Join thousands of people who are<br />
-        life&nbsp;maxing, hobby&nbsp;maxing, and<br />
-        scrolling less with Badger.
-      </span>
-    ),
-    button: "Get Badger for free",
-  },
 };
 
 function Badger({ invite }: PageProps) {
@@ -813,7 +802,7 @@ function Badger({ invite }: PageProps) {
         {copy.body}
       </In>
       <In d={1400} className="tw-invite-action">
-        <a className="tw-pill" data-tone="key" href={invite.link("story")} onClick={() => invite.tap("story")} target="_blank" rel="noreferrer">
+        <a className="tw-pill" data-tone="key" href={invite.link("story")} target="_blank" rel="noreferrer">
           {copy.button}
         </a>
       </In>
@@ -869,7 +858,7 @@ function Share({ stats, onShare, sharing, invite }: PageProps) {
         >
           {sharing ? "Making it..." : "Share"}
         </button>
-        <a className="tw-pill" data-tone="key" href={invite.link("share")} onClick={() => invite.tap("share")} target="_blank" rel="noreferrer">
+        <a className="tw-pill" data-tone="key" href={invite.link("share")} target="_blank" rel="noreferrer">
           <img src="/brand/badger-logo.png" alt="" width={22} height={22} style={{ borderRadius: 6 }} />
           Get Badger
         </a>

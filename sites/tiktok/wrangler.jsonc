@@ -3,10 +3,7 @@
   "name": "tiktok-wrapped",
   "main": "./worker.mjs",
   "compatibility_date": "2026-09-01",
-  "d1_databases": [
-    { "binding": "INVITE_DB", "database_name": "wrapped-copy-2027", "database_id": "cbeed208-d9c2-4ef0-ac91-60ae54e64659" }
-  ],
-  "triggers": { "crons": ["*/5 * * * *"] },
+  "triggers": { "crons": [] },
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
